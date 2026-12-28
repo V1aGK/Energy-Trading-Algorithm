@@ -4,7 +4,7 @@ import os
 #Read the data from all parquets we have created so far
 df_calendar = pd.read_parquet("data/raw/calendar_features.parquet")
 df_prices = pd.read_parquet("data/raw/prices.parquet")
-df_loadst=pd.read_parquet("data/raw/loadst.parquet")
+df_loadst=pd.read_parquet("data/raw/load.parquet")
 df_temperature = pd.read_parquet("data/raw/temperature.parquet")
 df_wind_offshore = pd.read_parquet("data/raw/wind_offshore.parquet")
 df_wind_onshore = pd.read_parquet("data/raw/wind_onshore.parquet")

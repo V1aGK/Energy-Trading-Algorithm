@@ -5,7 +5,7 @@ import numpy as np
 import os 
 
 df_merged = pd.read_parquet("data/processed/merged_data.parquet")
-df_linear = df_merged[["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "SpotPriceEUR", "Hour", "DayOfWeek", "Month", "is_holiday"]]
+df_linear = df_merged[["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "SpotPriceEUR", "Hour", "DayOfWeek", "Month", "is_holiday", "ttf_gas_price"]]
 # Create lag features for the target variable
 df_linear["SpotPriceEUR_lag_24h"] = df_linear["SpotPriceEUR"].shift(24)
 df_linear["SpotPriceEUR_lag_168h"] = df_linear["SpotPriceEUR"].shift(168)
@@ -17,7 +17,7 @@ df_linear_train = df_linear[df_linear.index < "2023-01-01"]
 df_linear_test = df_linear[df_linear.index >= "2023-01-01"]
 
 # Define the features and target variable for training
-features = ["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "Hour", "DayOfWeek", "Month", "is_holiday", "SpotPriceEUR_lag_24h", "SpotPriceEUR_lag_168h"]
+features = ["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "Hour", "DayOfWeek", "Month", "is_holiday", "SpotPriceEUR_lag_24h", "SpotPriceEUR_lag_168h", "ttf_gas_price"]
 target = "SpotPriceEUR"
 X_train = df_linear_train[features]
 y_train = df_linear_train[target]
