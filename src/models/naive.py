@@ -3,8 +3,9 @@ import os
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 import numpy as np
 
+from src.config import PROCESSED, RESULTS
 
-df_naive = pd.read_parquet("data/processed/merged_data.parquet")
+df_naive = pd.read_parquet(PROCESSED / "merged_data.parquet")
 # Create naive forecasts by shifting the actual spot price by 24 hours and 168 hours (1 week)
 df_naive["Naive_Forecast_24h"] = df_naive["SpotPriceEUR"].shift(24)
 df_naive["Naive_Forecast_168h"] = df_naive["SpotPriceEUR"].shift(168)
@@ -45,5 +46,6 @@ results = {
     }
 }
 
-os.makedirs("results", exist_ok=True)
+os.makedirs(RESULTS, exist_ok=True)
 results_df = pd.DataFrame(results).T
+results_df.to_csv(RESULTS / "naive_forecast_results.csv")

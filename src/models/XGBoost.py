@@ -2,9 +2,11 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from xgboost import XGBRegressor
 import pandas as pd
 import numpy as np
-import os 
+import os
 
-df_merged = pd.read_parquet("data/processed/merged_data.parquet")
+from src.config import PROCESSED , RESULTS
+
+df_merged = pd.read_parquet(PROCESSED / "merged_data.parquet")
 df_xgboost = df_merged[["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "SpotPriceEUR", "Hour", "DayOfWeek", "Month", "is_holiday", "ttf_gas_price"]]
 df_xgboost["wind_penetration"] = (df_xgboost["wind_onshore_mw"] + df_xgboost["wind_offshore_mw"]) / df_xgboost["load_forecast_mw"]
 # Create lag features for the target variable
@@ -58,7 +60,7 @@ for fold in folds:
         "RMSE": mean_squared_error_xgboost,
         "Direction_Accuracy": direction_accuracy_xgboost
     }
-os.makedirs("results", exist_ok=True)
+os.makedirs(RESULTS, exist_ok=True)
 results_df = pd.DataFrame(results).T
-results_df.to_csv("results/xgboost_regression_results.csv")
+results_df.to_csv(RESULTS / "xgboost_regression_results.csv")
 

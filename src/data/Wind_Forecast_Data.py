@@ -3,6 +3,8 @@ from entsoe import EntsoePandasClient
 from dotenv import load_dotenv
 import os
 
+from src.config import RAW
+
 load_dotenv()
 client = EntsoePandasClient(api_key=os.getenv("ENTSOE_API_KEY"))
 
@@ -55,9 +57,9 @@ wind_offshore_hourly= wind_offshore_hourly.interpolate(method='linear')
 #No missing values.
 #Save our data
 
-wind_onshore_hourly.to_parquet("/Users/evank/Desktop/Trading Algorithm/data/raw/wind_onshore.parquet")
+wind_onshore_hourly.to_parquet(RAW / "wind_onshore.parquet")
 
-wind_offshore_hourly.to_parquet("/Users/evank/Desktop/Trading Algorithm/data/raw/wind_offshore.parquet")
+wind_offshore_hourly.to_parquet(RAW / "wind_offshore.parquet")
 
 
 

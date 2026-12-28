@@ -2,9 +2,11 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.linear_model import LinearRegression
 import pandas as pd
 import numpy as np
-import os 
+import os
 
-df_merged = pd.read_parquet("data/processed/merged_data.parquet")
+from src.config import PROCESSED, RESULTS, RESULTS 
+
+df_merged = pd.read_parquet(PROCESSED / "merged_data.parquet")
 df_linear = df_merged[["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "SpotPriceEUR", "Hour", "DayOfWeek", "Month", "is_holiday", "ttf_gas_price"]]
 # Create lag features for the target variable
 df_linear["SpotPriceEUR_lag_24h"] = df_linear["SpotPriceEUR"].shift(24)
@@ -44,12 +46,12 @@ results = {
         "Direction_Accuracy": direction_accuracy_linear
     }
 }   
-os.makedirs("results", exist_ok=True)
+os.makedirs(RESULTS, exist_ok=True)
 results_df = pd.DataFrame(results).T
-results_df.to_csv("results/linear_regression_results.csv")
+results_df.to_csv(RESULTS / "linear_regression_results.csv")
 
 feature_names = X_train.columns
 coefficients = pd.Series(model.coef_, index=feature_names)
 print(coefficients.sort_values())
 
-coefficients.to_csv("results/linear_regression_coefficients.csv", header=["coefficient"])
+coefficients.to_csv(RESULTS / "linear_regression_coefficients.csv", header=["coefficient"])

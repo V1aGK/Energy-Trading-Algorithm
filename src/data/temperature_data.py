@@ -4,6 +4,8 @@ import pandas as pd
 import requests_cache
 from retry_requests import retry
 
+from src.config import RAW
+
 # Setup the Open-Meteo API client with cache and retry on error
 cache_session = requests_cache.CachedSession('.cache', expire_after = -1)
 retry_session = retry(cache_session, retries = 5, backoff_factor = 0.2)
@@ -41,7 +43,7 @@ hourly_dataframe = pd.DataFrame(data=hourly_data)
 hourly_dataframe.set_index("date", inplace=True)
 
 #Save temperature data
-hourly_dataframe.to_parquet("data/raw/temperature.parquet")
-print("Data saved to data/raw/temperature.parquet")
+hourly_dataframe.to_parquet(RAW / "temperature.parquet")
+print("Data saved to RAW/temperature.parquet")
 print(hourly_dataframe.shape)
 print(hourly_dataframe.head())

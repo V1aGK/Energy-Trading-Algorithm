@@ -1,14 +1,14 @@
 import pandas as pd
 import os
-
+from src.config import RAW, PROCESSED
 #Read the data from all parquets we have created so far
-df_calendar = pd.read_parquet("data/raw/calendar_features.parquet")
-df_prices = pd.read_parquet("data/raw/prices.parquet")
-df_loadst=pd.read_parquet("data/raw/load.parquet")
-df_temperature = pd.read_parquet("data/raw/temperature.parquet")
-df_wind_offshore = pd.read_parquet("data/raw/wind_offshore.parquet")
-df_wind_onshore = pd.read_parquet("data/raw/wind_onshore.parquet")
-df_gas_prices = pd.read_parquet("data/processed/ttf_gas_prices.parquet")
+df_calendar = pd.read_parquet(RAW / "calendar_features.parquet")
+df_prices = pd.read_parquet(RAW / "prices.parquet")
+df_loadst=pd.read_parquet(RAW / "load.parquet")
+df_temperature = pd.read_parquet(RAW / "temperature.parquet")
+df_wind_offshore = pd.read_parquet(RAW / "wind_offshore.parquet")
+df_wind_onshore = pd.read_parquet(RAW / "wind_onshore.parquet")
+df_gas_prices = pd.read_parquet(PROCESSED / "ttf_gas_prices.parquet")
 
 df_prices = df_prices.set_index("HourUTC")
 
@@ -26,5 +26,5 @@ df_merged = df_prices.join(df_calendar, how="left").join(df_loadst, how="left").
 df_merged = df_merged.drop(columns=["HourDK", "PriceArea", "SpotPriceDKK"])
 df_merged = df_merged.ffill().bfill()
 #Save the merged dataframe to a new parquet file
-os.makedirs("data/processed", exist_ok=True)
-df_merged.to_parquet("data/processed/merged_data.parquet")
+os.makedirs(PROCESSED, exist_ok=True)
+df_merged.to_parquet(PROCESSED / "merged_data.parquet")

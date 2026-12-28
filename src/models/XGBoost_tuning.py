@@ -3,7 +3,9 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from xgboost import XGBRegressor
 import pandas as pd
 import numpy as np
-import os 
+import os
+
+from src.config import PROCESSED 
 
 param_grid = {
     "n_estimators": [300, 500, 700, 1000],
@@ -47,7 +49,7 @@ search = RandomizedSearchCV(
     verbose=1,
 )
 
-df_merged = pd.read_parquet("data/processed/merged_data.parquet")
+df_merged = pd.read_parquet(PROCESSED / "merged_data.parquet")
 df_xgboost = df_merged[["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "SpotPriceEUR", "Hour", "DayOfWeek", "Month", "is_holiday"]]
 df_xgboost["wind_penetration"] = (df_xgboost["wind_onshore_mw"] + df_xgboost["wind_offshore_mw"]) / df_xgboost["load_forecast_mw"]
 # Create lag features for the target variable

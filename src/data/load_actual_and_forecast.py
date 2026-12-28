@@ -3,6 +3,8 @@ from entsoe import EntsoePandasClient
 from dotenv import load_dotenv
 import os
 
+from src.config import RAW
+
 load_dotenv()
 client = EntsoePandasClient(api_key=os.getenv("ENTSOE_API_KEY"))
 
@@ -26,8 +28,8 @@ print(f"Missing values after interpolation: {load.isnull().sum().sum()}")
 load.columns = ['load_forecast_mw', 'load_actual_mw']
 
 #Save data
-os.makedirs("data/raw", exist_ok=True)
-load.to_parquet("data/raw/load.parquet")
-print("Data saved to data/raw/loadst.parquet")
+os.makedirs(RAW, exist_ok=True)
+load.to_parquet(RAW / "load.parquet")
+print("Data saved to RAW/load.parquet")
 print(load.shape)
 print(load.head())

@@ -1,6 +1,8 @@
 import requests
 import pandas as pd
 
+from src.config import RAW
+
 url = "https://api.energidataservice.dk/dataset/Elspotprices"
 
 params = {
@@ -36,7 +38,7 @@ print(f"Missing hours: {len(missing)}")
 print(f"Negative prices: {(df_prices['SpotPriceEUR'] < 0).sum()}")
 
 # Save
-df_prices.to_parquet("/Users/evank/Desktop/Trading Algorithm/data/raw/prices.parquet", index=False)
+df_prices.to_parquet(RAW / "prices.parquet", index=False)
 
 print(f"From: {df_prices['HourUTC'].min()}")
 print(f"To:   {df_prices['HourUTC'].max()}")
