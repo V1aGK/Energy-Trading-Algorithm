@@ -3,7 +3,7 @@ import numpy as np
 import os 
 
 from src.config import PROCESSED, RESULTS
-from src.evaluation import compute_metrics, split_year, walk_forward
+from src.evaluation import walk_forward
 
 class NaiveModel:
     def __init__(self, column):
