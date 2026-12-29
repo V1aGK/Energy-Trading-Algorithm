@@ -57,4 +57,6 @@ After that, seeing that the only year the MAE and MSE dropeed where the crisis o
 
 29/12/2026
 Back almost before the year ends. I cleaned a lot of stuff yesterday, today i built a evaluation script that contains three functions with the most important one being the walk forward( in the same spirit of cross validation) that tidies everything up. I updated the models, XGBoost still is worse than Regression in general and even than naive in some years. 
+The temperature leak was removed, the forecast was changed to the prices of 2 days before as until now it was set to the day before, a price that on the bidding time we dont actually know. 
+
 
