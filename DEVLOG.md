@@ -55,4 +55,6 @@ Built the naive model. From our merged dataframe from the previous day, i used t
 Damn I didn't even remember it has been so long since last time. I will be trying to get back to coding these days hopefully. I remember that I didn't like the results for the XGBoost that much so I created a tuner file where I am trying to find the best parameters for the model. 
 After that, seeing that the only year the MAE and MSE dropeed where the crisis of 2022. So I am looking on how to add the gas prices now.
 
+29/12/2026
+Back almost before the year ends. I cleaned a lot of stuff yesterday, today i built a evaluation script that contains three functions with the most important one being the walk forward( in the same spirit of cross validation) that tidies everything up. I updated the models, XGBoost still is worse than Regression in general and even than naive in some years. 
 

@@ -30,14 +30,15 @@ ENTSOE_API_KEY=your-token
 
 ```
 src/
-  config.py    Shared paths to the data and results folders
-  data/        Download scripts and the merge into one dataset
-  features/    Calendar features (hour, weekday, season, holidays)
-  models/      Naive, linear regression, XGBoost and XGBoost tuning
-data/          Raw and processed parquet files (not in git)
-results/       Model metrics as CSV (not in git)
-notebooks/     Exploratory analysis, not part of the pipeline
-DEVLOG.md      Development diary
+  config.py      Shared paths to the data and results folders
+  evaluation.py  Yearly train/test split, metrics and walk_forward()
+  data/          Download scripts and the merge into one dataset
+  features/      Calendar features (hour, weekday, season, holidays)
+  models/        Naive, linear regression, XGBoost and XGBoost tuning
+data/            Raw and processed parquet files (not in git)
+results/         Model metrics as CSV (not in git)
+notebooks/       Exploratory analysis, not part of the pipeline
+DEVLOG.md        Development diary
 ```
 
 ## How to run
@@ -71,26 +72,46 @@ The ENTSO-E downloads take several minutes. `python3 -m src.models.XGBoost_tunin
 
 ## Current results
 
-**PRELIMINARY. These numbers contain known look-ahead and are not directly comparable between models.**
+**PRELIMINARY. These numbers contain known look-ahead (see the known issues below).**
 
-| Model | Test period | MAE (EUR/MWh) | RMSE (EUR/MWh) | Direction accuracy |
-|---|---|---|---|---|
-| Naive, same hour 24 h earlier | Jan 2023 - Sep 2025 | 29.47 | 44.04 | 76.2% |
-| Naive, same hour 168 h earlier | Jan 2023 - Sep 2025 | 38.04 | 56.03 | 76.5% |
-| Linear regression | Jan 2023 - Sep 2025 | 22.47 | 32.56 | 78.0% |
-| XGBoost | 2021 | 34.37 | 62.29 | 73.5% |
-| XGBoost | 2022 | 84.50 | 124.46 | 68.9% |
-| XGBoost | 2023 | 21.13 | 29.54 | 75.6% |
-| XGBoost | 2024 | 21.45 | 32.26 | 77.5% |
+All models are evaluated with `walk_forward()` in `src/evaluation.py`. For each test year, a new model is trained on all earlier data from 2018 onwards and tested on that full year, split on Danish time. The best score in each column is in bold, and the average is the mean of the four yearly scores.
 
-Direction accuracy is the share of hours in which the forecast correctly predicts whether the price rises from the previous hour.
+**MAE (EUR/MWh)**
+
+| Model | 2021 | 2022 | 2023 | 2024 | Average |
+|---|---|---|---|---|---|
+| Naive, same hour 24 h earlier | 26.59 | 59.63 | 29.98 | 28.89 | 36.28 |
+| Naive, same hour 168 h earlier | 33.79 | 91.64 | 38.58 | 37.75 | 50.44 |
+| Linear regression | **21.75** | **57.17** | 21.55 | 22.04 | **30.62** |
+| XGBoost | 34.19 | 86.69 | **21.13** | **21.45** | 40.86 |
+
+**RMSE (EUR/MWh)**
+
+| Model | 2021 | 2022 | 2023 | 2024 | Average |
+|---|---|---|---|---|---|
+| Naive, same hour 24 h earlier | 46.29 | 84.75 | 43.25 | 44.49 | 54.69 |
+| Naive, same hour 168 h earlier | 58.73 | 121.59 | 53.65 | 58.98 | 73.24 |
+| Linear regression | **37.54** | **75.38** | 30.28 | 33.31 | **44.13** |
+| XGBoost | 62.09 | 127.21 | **29.53** | **32.24** | 62.77 |
+
+**sMAPE**
+
+| Model | 2021 | 2022 | 2023 | 2024 | Average |
+|---|---|---|---|---|---|
+| Naive, same hour 24 h earlier | 34.7% | 41.2% | 53.1% | 58.2% | 46.8% |
+| Naive, same hour 168 h earlier | 42.1% | 54.3% | 61.2% | 69.2% | 56.7% |
+| Linear regression | **26.0%** | **35.3%** | 41.0% | 45.5% | **37.0%** |
+| XGBoost | 38.8% | 48.6% | **38.0%** | **43.1%** | 42.1% |
+
+- The linear regression has the lowest average MAE and is the only model that beats the 24-hour naive forecast on MAE in every year.
+- XGBoost has the lowest MAE in 2023 and 2024, by a small margin over the regression, but does worse than the 24-hour naive forecast in 2021 and 2022, when prices rose far above most of its training data.
+- sMAPE is unreliable when prices are close to zero or negative, as they sometimes are in DK1, so MAE is the main metric.
 
 Known issues:
 
 - **Temperature** is observed, not forecast.
-- **Gap filling:** the merge uses backward filling (`bfill`), and gaps are interpolated using later values.
+- **Gap filling:** gaps in the wind and load data are interpolated in the download scripts using later values.
 - **Wind forecasts** may have been published after 12:00 on D-1. This has not been checked.
-- **Different splits:** the regression is trained once on data before 2023, while XGBoost is retrained for each test year.
 - **XGBoost tuning** searches data that includes the test years.
 
 ## Roadmap
@@ -104,10 +125,11 @@ Known issues:
 
 **Milestone 2 - Honest evaluation**
 - [x] Gas price at D-2
-- [ ] No `bfill` or two-sided interpolation
+- [x] No `bfill` in the merge
+- [ ] No two-sided interpolation in the download scripts
 - [ ] Temperature forecasts instead of observations
 - [ ] Check wind forecast publication time against the 12:00 gate closure
-- [ ] One `walk_forward()` function for every model, with the same test period and metrics (MAE, RMSE, sMAPE)
+- [x] One `walk_forward()` function for every model, with the same test period and metrics (MAE, RMSE, sMAPE)
 - [ ] Daily recalibration
 
 **Milestone 3 - Trading layer**
