@@ -19,12 +19,12 @@ df_loadst= df_loadst.tz_convert("UTC")
 df_wind_offshore = df_wind_offshore.tz_convert("UTC")
 df_wind_onshore = df_wind_onshore.tz_convert("UTC")
 
-df_loadst=df_loadst.interpolate(method="linear").ffill().bfill()
+
 df_temperature=df_temperature.interpolate(method="linear").ffill().bfill()
 # Merge all dataframes on the UTC timestamp index
 df_merged = df_prices.join(df_calendar, how="left").join(df_loadst, how="left").join(df_temperature, how="left").join(df_wind_offshore, how="left").join(df_wind_onshore, how="left").join(df_gas_prices, how="left")
 df_merged = df_merged.drop(columns=["HourDK", "PriceArea", "SpotPriceDKK"])
-df_merged = df_merged.ffill().bfill()
+df_merged = df_merged.ffill()
 #Save the merged dataframe to a new parquet file
 os.makedirs(PROCESSED, exist_ok=True)
 df_merged.to_parquet(PROCESSED / "merged_data.parquet")
