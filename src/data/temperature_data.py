@@ -11,13 +11,14 @@ cache_session = requests_cache.CachedSession('.cache', expire_after = -1)
 retry_session = retry(cache_session, retries = 5, backoff_factor = 0.2)
 openmeteo = openmeteo_requests.Client(session = retry_session)
 
-url = "https://archive-api.open-meteo.com/v1/archive"
+url = "https://previous-runs-api.open-meteo.com/v1/forecast"
 params = {
     "latitude": 56.1629,
     "longitude": 10.2039,
     "start_date": "2018-01-01",
     "end_date": "2025-10-01",
-    "hourly": "temperature_2m"
+    "hourly": "temperature_2m_previous_day2",
+    "models": "jma_gsm"
 }
 
 response = openmeteo.weather_api(url, params=params)
@@ -37,7 +38,7 @@ hourly_data = {"date": pd.date_range(
 	inclusive = "left"
 )}
 #Add the temperature data to the hourly data dictionary and convert it to a DataFrame
-hourly_data["temperature_2m"] = hourly_temperature_2m
+hourly_data["temperature_forecast"] = hourly_temperature_2m
 #Convert the hourly data dictionary to a DataFrame for easier analysis and manipulation
 hourly_dataframe = pd.DataFrame(data=hourly_data)
 hourly_dataframe.set_index("date", inplace=True)

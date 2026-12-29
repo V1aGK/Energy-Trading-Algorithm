@@ -50,7 +50,7 @@ search = RandomizedSearchCV(
 )
 
 df_merged = pd.read_parquet(PROCESSED / "merged_data.parquet")
-df_xgboost = df_merged[["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "SpotPriceEUR", "Hour", "DayOfWeek", "Month", "is_holiday"]]
+df_xgboost = df_merged[["wind_onshore_mw", "wind_offshore_mw", "temperature_forecast", "load_forecast_mw", "SpotPriceEUR", "Hour", "DayOfWeek", "Month", "is_holiday"]]
 df_xgboost["wind_penetration"] = (df_xgboost["wind_onshore_mw"] + df_xgboost["wind_offshore_mw"]) / df_xgboost["load_forecast_mw"]
 # Create lag features for the target variable
 df_xgboost["SpotPriceEUR_lag_24h"] = df_xgboost["SpotPriceEUR"].shift(24)
@@ -71,7 +71,7 @@ df_xgboost["is_holiday"] = df_xgboost["is_holiday"].astype(int)
 df_xgboost = df_xgboost.dropna()
 
 # Define the features and target variable for training
-features = ["wind_onshore_mw", "wind_offshore_mw", "temperature_2m", "load_forecast_mw", "wind_penetration", "Hour", "DayOfWeek", "Month", "is_holiday", "SpotPriceEUR_lag_24h", 
+features = ["wind_onshore_mw", "wind_offshore_mw", "temperature_forecast", "load_forecast_mw", "wind_penetration", "Hour", "DayOfWeek", "Month", "is_holiday", "SpotPriceEUR_lag_24h", 
             "SpotPriceEUR_lag_168h", "SpotPriceEUR_lag_48h", "SpotPriceEUR_lag_72h", "SpotPriceEUR_lag_96h", "SpotPriceEUR_lag_120h", "Rolling_Mean_7d", "Rolling_Mean_30d", "Rolling_std_7d"]
 target = "SpotPriceEUR"
 

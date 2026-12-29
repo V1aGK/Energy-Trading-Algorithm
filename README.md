@@ -17,7 +17,7 @@ The dataset is hourly and covers January 2018 to September 2025.
 | Energinet (Energi Data Service) | DK1 spot prices | Hourly | `EnergiData_SpotPrices.py` |
 | ENTSO-E | Load: day-ahead forecast and actual | Hourly | `load_actual_and_forecast.py` |
 | ENTSO-E | Day-ahead onshore and offshore wind forecasts | Hourly, 15-minute in later data; averaged to hourly | `Wind_Forecast_Data.py` |
-| Open-Meteo archive | Observed temperature in Aarhus | Hourly | `temperature_data.py` |
+| Open-Meteo Previous Runs API | Temperature forecast for Aarhus (JMA GSM model), made 48 h before each hour | Hourly | `temperature_data.py` |
 | Yahoo Finance (`TTF=F`) | TTF gas closing price | Daily, repeated for each hour | `ttf_gas_prices.py` |
 
 The ENTSO-E scripts need an API token. Put it in a `.env` file in the repo root, which is ignored by git and must never be committed:
@@ -82,8 +82,8 @@ All models are evaluated with `walk_forward()` in `src/evaluation.py`. For each 
 |---|---|---|---|---|---|
 | Naive, same hour 24 h earlier | 26.59 | 59.63 | 29.98 | 28.89 | 36.28 |
 | Naive, same hour 168 h earlier | 33.79 | 91.64 | 38.58 | 37.75 | 50.44 |
-| Linear regression | **21.75** | **57.17** | 21.55 | 22.04 | **30.62** |
-| XGBoost | 34.19 | 86.69 | **21.13** | **21.45** | 40.86 |
+| Linear regression | **21.75** | **57.16** | 21.57 | 22.07 | **30.64** |
+| XGBoost | 34.12 | 87.61 | **21.27** | **21.50** | 41.12 |
 
 **RMSE (EUR/MWh)**
 
@@ -91,8 +91,8 @@ All models are evaluated with `walk_forward()` in `src/evaluation.py`. For each 
 |---|---|---|---|---|---|
 | Naive, same hour 24 h earlier | 46.29 | 84.75 | 43.25 | 44.49 | 54.69 |
 | Naive, same hour 168 h earlier | 58.73 | 121.59 | 53.65 | 58.98 | 73.24 |
-| Linear regression | **37.54** | **75.38** | 30.28 | 33.31 | **44.13** |
-| XGBoost | 62.09 | 127.21 | **29.53** | **32.24** | 62.77 |
+| Linear regression | **37.55** | **75.38** | 30.31 | 33.35 | **44.14** |
+| XGBoost | 61.96 | 128.54 | **29.65** | **32.28** | 63.11 |
 
 **sMAPE**
 
@@ -100,8 +100,8 @@ All models are evaluated with `walk_forward()` in `src/evaluation.py`. For each 
 |---|---|---|---|---|---|
 | Naive, same hour 24 h earlier | 34.7% | 41.2% | 53.1% | 58.2% | 46.8% |
 | Naive, same hour 168 h earlier | 42.1% | 54.3% | 61.2% | 69.2% | 56.7% |
-| Linear regression | **26.0%** | **35.3%** | 41.0% | 45.5% | **37.0%** |
-| XGBoost | 38.8% | 48.6% | **38.0%** | **43.1%** | 42.1% |
+| Linear regression | **26.0%** | **35.3%** | 41.1% | 45.6% | **37.0%** |
+| XGBoost | 38.6% | 48.8% | **38.1%** | **43.2%** | 42.2% |
 
 - The linear regression has the lowest average MAE and is the only model that beats the 24-hour naive forecast on MAE in every year.
 - XGBoost has the lowest MAE in 2023 and 2024, by a small margin over the regression, but does worse than the 24-hour naive forecast in 2021 and 2022, when prices rose far above most of its training data.
@@ -109,7 +109,6 @@ All models are evaluated with `walk_forward()` in `src/evaluation.py`. For each 
 
 Known issues:
 
-- **Temperature** is observed, not forecast.
 - **Gap filling:** gaps in the wind and load data are interpolated in the download scripts using later values.
 - **Wind forecasts** may have been published after 12:00 on D-1. This has not been checked.
 - **XGBoost tuning** searches data that includes the test years.
@@ -127,7 +126,7 @@ Known issues:
 - [x] Gas price at D-2
 - [x] No `bfill` in the merge
 - [ ] No two-sided interpolation in the download scripts
-- [ ] Temperature forecasts instead of observations
+- [x] Temperature forecasts instead of observations
 - [ ] Check wind forecast publication time against the 12:00 gate closure
 - [x] One `walk_forward()` function for every model, with the same test period and metrics (MAE, RMSE, sMAPE)
 - [ ] Daily recalibration
